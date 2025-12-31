@@ -1,0 +1,87 @@
+"use client"
+
+import { useState, useEffect } from "react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import Link from "next/link"
+import { heroSlides } from "@/data/hero-slides-data"
+
+export function HeroSlider() {
+  const [currentSlide, setCurrentSlide] = useState(0)
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % heroSlides.length)
+    }, 5000)
+
+    return () => clearInterval(timer)
+  }, [])
+
+  const nextSlide = () => {
+    setCurrentSlide((prev) => (prev + 1) % heroSlides.length)
+  }
+
+  const prevSlide = () => {
+    setCurrentSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length)
+  }
+
+  return (
+    <div className="relative h-[500px] md:h-[600px] overflow-hidden bg-muted">
+      {heroSlides.map((slide, index) => (
+        <div
+          key={slide.id}
+          className={`absolute inset-0 transition-opacity duration-700 ${
+            index === currentSlide ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          <img src={slide.image || "/placeholder.svg"} alt={slide.title} className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
+
+          <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12 text-white">
+            <div className="container mx-auto">
+              <h1 className="text-4xl md:text-6xl font-bold mb-4 text-balance">{slide.title}</h1>
+              <p className="text-lg md:text-xl mb-6 font-mono max-w-2xl text-pretty">{slide.description}</p>
+              <Link href={slide.link}>
+                <Button size="lg" className="font-mono">
+                  Читати далі
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      ))}
+
+      <Button
+        variant="ghost"
+        size="icon"
+        className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/40 text-white"
+        onClick={prevSlide}
+        aria-label="Попередній слайд"
+      >
+        <ChevronLeft className="w-6 h-6" />
+      </Button>
+
+      <Button
+        variant="ghost"
+        size="icon"
+        className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/20 hover:bg-white/40 text-white"
+        onClick={nextSlide}
+        aria-label="Наступний слайд"
+      >
+        <ChevronRight className="w-6 h-6" />
+      </Button>
+
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+        {heroSlides.map((_, index) => (
+          <button
+            key={index}
+            onClick={() => setCurrentSlide(index)}
+            className={`w-2 h-2 rounded-full transition-all ${index === currentSlide ? "bg-white w-8" : "bg-white/50"}`}
+            aria-label={`Слайд ${index + 1}`}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
